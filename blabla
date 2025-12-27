@@ -1,0 +1,88 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <string>
+#include <fstream>
+using namespace std;
+
+vector<string> filmList;
+
+void saveToFile(const vector<string> &filmTitles, const vector<string> &filmDetails){
+     ofstream outputFile("films.txt", ofstream::app);
+     for(size_t i = 0; i < filmTitles.size() && i < filmDetails.size(); i++){
+        outputFile << filmTitles[i] << " " << filmDetails[i] << endl;
+     }
+     outputFile.close();
+}
+
+void addFilm(){
+    string title, details;
+    cout << "введите название фильма которого хотите добавить: ";
+    cin >> title;
+    cout << "отлично, введите информацию о вашем фильме например год или жанр: ";
+    cin >> details;
+    filmList.push_back(title);
+    filmList.push_back(details);
+
+    saveToFile({title}, {details}); 
+    cout << "фильм: " << title << " добавлен в кинопоиск" <<  endl;
+}
+
+void searchFilm(){
+    string searchQuery;
+    cout << "введите фильм который хотите найти: ";
+    cin >> searchQuery;
+
+    vector<string> fileContents;
+    ifstream inputFile("films.txt");
+    string currentLine;
+    while (getline(inputFile, currentLine)) {
+        fileContents.push_back(currentLine);
+    }
+
+    auto result = find(fileContents.begin(), fileContents.end(), searchQuery);
+    if(result == fileContents.end()){
+        cout << "такого фильма не найдено" << endl;
+    }
+    else {
+         cout << "отлично, такой фильм есть" << endl;
+         cout << "Найденный фильм: " << *result << endl;
+         cout << "вот найденая информация о нем: " << *result << endl; 
+    }
+}
+
+void showAllFilms(){
+    vector<string> fileContents;
+    ifstream inputFile("films.txt");
+    string currentLine;
+    while (getline(inputFile, currentLine)) {
+        fileContents.push_back(currentLine);
+    }
+    sort(filmList.begin(), filmList.end());
+    for (auto& filmEntry : fileContents){
+        cout << filmEntry << " ";
+    }
+}
+
+int main(){
+    string userChoice;
+    cout << "==== кино поиск ====" << endl;
+    cout << "1 добавить свой фильм в наш кинопоиск " << endl; 
+    cout << "2 найти фильм для просмотра" << endl;
+    cout << "3 посмотреть все фильмы которые есть" << endl;
+    cout <<  "выберите действие которое хотите сделать: ";
+    cin >> userChoice;
+    
+    if(userChoice == "1"){
+        addFilm();
+    }
+    else if(userChoice == "2"){
+        searchFilm();
+    }
+    else if (userChoice == "3"){
+        showAllFilms();
+    }
+    else {
+        cout << "неверный ввод: " << userChoice << endl;
+    }
+}
